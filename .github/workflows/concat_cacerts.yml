@@ -1,45 +1,41 @@
 name: Concatenate CA certificates
-on:
-    push:
-        branches: [master]
-        paths: ['cacerts/**']
-    workflow_dispatch:
+on: push
 
 permissions:
-    contents: write
+  contents: write
 
 jobs:
-    concat-cacerts:
-        runs-on: ubuntu-latest
-        steps:
-            - uses: actions/checkout@v4
+  concat-cacerts:
+    runs-on: puzl-ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
 
-            - uses: pnpm/action-setup@v4
+      - uses: pnpm/action-setup@v4
 
-            - uses: actions/setup-node@v4
-              with:
-                  node-version: 24
-                  registry-url: https://registry.npmjs.org/
-                  cache: pnpm
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          registry-url: https://registry.npmjs.org/
+          cache: pnpm
 
-            - name: Install dependencies
-              run: pnpm i --frozen-lockfile
+      - name: Install dependencies
+        run: pnpm i --frozen-lockfile
 
-            - name: Build
-              run: pnpm run build
+      - name: Build
+        run: pnpm run build
 
-            - name: Concat CACerts
-              uses: actions/github-script@v7
-              with:
-                  script: |
-                      const {concatCaCerts} = await import("${{ github.workspace }}/dist/ghw_concat_cacerts.js")
+      - name: Concat CACerts
+        uses: actions/github-script@v7
+        with:
+          script: |
+            const {concatCaCerts} = await import("${{ github.workspace }}/dist/ghw_concat_cacerts.js")
 
-                      concatCaCerts(github, core, context)
+            concatCaCerts(github, core, context)
 
-            - name: Commit changes
-              run: |
-                  git config --global user.name 'github-actions[bot]'
-                  git config --global user.email 'github-actions[bot]@users.noreply.github.com'
-                  git add .
-                  git commit -m "Concatenate CA certificates" || echo 'Nothing to commit'
-                  git push
+      - name: Commit changes
+        run: |
+          git config --global user.name 'github-actions[bot]'
+          git config --global user.email 'github-actions[bot]@users.noreply.github.com'
+          git add .
+          git commit -m "Concatenate CA certificates" || echo 'Nothing to commit'
+          git push
